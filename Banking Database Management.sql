@@ -1,373 +1,505 @@
-use BankingDB;
-CREATE TABLE Customers
-(
-    CustomerID INT,
-    FirstName VARCHAR(50),
+CREATE DATABASE BankingDB;
+
+SHOW DATABASES;
+
+DROP DATABASE IF EXISTS BankingDB;
+
+CREATE DATABASE BankingDB;
+
+USE BankingDB;
+
+
+
+CREATE TABLE Customers (
+    CustomerID INT PRIMARY KEY,
+    FirstName VARCHAR(50) NOT NULL,
     LastName VARCHAR(50),
-    Email VARCHAR(100),
-    Phone VARCHAR(15)
+    Email VARCHAR(50) UNIQUE,
+    Phone VARCHAR(20),
+    AccountCreationDate DATE,
+    DateOfBirth DATE
 );
 
-describe Customers;
-
-CREATE TABLE Accounts (
-    AccountID INT,
-    AccountType VARCHAR(20),
-    Balance DECIMAL(10,2)
-);
-
-CREATE TABLE Transactions (
-    TransactionID INT,
-    TransactionDate DATE,
-    Amount DECIMAL(10,2),
-    TransactionType VARCHAR(20)
-);
 
 CREATE TABLE Branches (
-    BranchID INT,
+    BranchID INT PRIMARY KEY,
     BranchName VARCHAR(100),
     BranchAddress VARCHAR(200),
-    BranchPhone VARCHAR(15)
+    BranchPhone VARCHAR(20)
 );
 
-CREATE TABLE AccountBranches ( 
-		AssignmentDate DATE
+
+CREATE TABLE Accounts (
+    AccountID INT PRIMARY KEY,
+    CustomerID INT,
+    BranchID INT,
+    AccountType VARCHAR(20),
+    Balance DECIMAL(10,2),
+
+    CONSTRAINT chk_MinBalance
+    CHECK (Balance >= 1000),
+
+    CONSTRAINT FK_Accounts_Customers
+    FOREIGN KEY (CustomerID)
+    REFERENCES Customers(CustomerID),
+
+    CONSTRAINT FK_Accounts_Branches
+    FOREIGN KEY (BranchID)
+    REFERENCES Branches(BranchID)
 );
+
+
+CREATE TABLE Transactions (
+    TransactionID INT PRIMARY KEY,
+    AccountID INT,
+    TransactionDate DATE,
+    Amount DECIMAL(10,2),
+    TransactionType VARCHAR(20),
+
+    CONSTRAINT FK_Transactions_Accounts
+    FOREIGN KEY (AccountID)
+    REFERENCES Accounts(AccountID)
+);
+
 
 CREATE TABLE Loans (
-    LoanID INT,
+    LoanID INT PRIMARY KEY,
+    CustomerID INT,
     LoanAmount DECIMAL(10,2),
     InterestRate DECIMAL(5,2),
     StartDate DATE,
-    EndDate DATE
+    EndDate DATE,
+
+    CONSTRAINT FK_Loans_Customers
+    FOREIGN KEY (CustomerID)
+    REFERENCES Customers(CustomerID)
 );
 
-Describe Accounts;
-Describe Transactions;
-describe Branches;
-describe AccountBranches;
-describe Loans;
 
-ALTER TABLE Customers
-ADD DateOfBirth DATE;
 
-describe Customers;
+INSERT INTO Customers
+(CustomerID, FirstName, LastName, Email, Phone, AccountCreationDate, DateOfBirth)
+VALUES
+(102,'Sanket','Barguje','sanket@gmail.com','9699363985','2026-01-10','2003-04-15'),
+(103,'Rahul','Sharma','rahul@gmail.com','9876543210','2026-02-12','2003-05-12'),
+(104,'Amit','Patil','amit@gmail.com','9876543211','2026-03-15','2002-08-20'),
+(105,'Priya','Deshmukh','priya@gmail.com','9876543212','2026-04-20','2003-11-25');
 
-ALTER TABLE Customers
-MODIFY Phone VARCHAR(20);
 
-ALTER TABLE Accounts
-ADD CONSTRAINT chk_MinBalance
-CHECK (Balance >= 1000);
+INSERT INTO Branches
+(BranchID, BranchName, BranchAddress, BranchPhone)
+VALUES
+(120,'SBI1','Pune','9699363985'),
+(112,'SBI2','Nagar','9999999999'),
+(113,'SBI3','Bhor','9123654759'),
+(114,'SBI4','Thane','9763395845');
 
-DROP TABLE AccountBranches;
 
-ALTER TABLE Customers
-ADD PRIMARY KEY (CustomerID);
+INSERT INTO Accounts
+(AccountID, CustomerID, BranchID, AccountType, Balance)
+VALUES
+(202,102,120,'Current',50000),
+(203,103,112,'Savings',35000),
+(204,104,113,'Fixed Deposit',75000),
+(205,105,114,'Savings',15000);
 
-ALTER TABLE Accounts
-ADD CustomerID INT;
-ALTER TABLE Accounts
-ADD CONSTRAINT FK_Accounts_Customers
-FOREIGN KEY (CustomerID)
-REFERENCES Customers(CustomerID);
 
-ALTER TABLE Customers
-MODIFY FirstName VARCHAR(50) NOT NULL;
+INSERT INTO Transactions
+(TransactionID, AccountID, TransactionDate, Amount, TransactionType)
+VALUES
+(1,202,'2026-12-01',5000.00,'Credit'),
+(2,202,'2026-12-02',1500.50,'Debit'),
+(3,203,'2026-12-03',7500.00,'Credit'),
+(4,204,'2026-12-04',2000.00,'Debit');
 
-ALTER TABLE Customers
-ADD CONSTRAINT uq_Email UNIQUE (Email);
 
-#########################################
--- Add Primary Keys
-ALTER TABLE Accounts
-ADD CONSTRAINT PK_Accounts
-PRIMARY KEY (AccountID);
+INSERT INTO Loans
+(LoanID, CustomerID, LoanAmount, InterestRate, StartDate, EndDate)
+VALUES
+(301,102,200000,8.50,'2026-01-01','2030-01-01'),
+(302,103,150000,9.00,'2026-02-01','2029-02-01'),
+(303,104,300000,8.75,'2026-03-01','2031-03-01');
 
-ALTER TABLE Transactions
-ADD CONSTRAINT PK_Transactions
-PRIMARY KEY (TransactionID);
-
-ALTER TABLE Branches
-ADD CONSTRAINT PK_Branches
-PRIMARY KEY (BranchID);
-
-ALTER TABLE Loans
-ADD CONSTRAINT PK_Loans
-PRIMARY KEY (LoanID);
-
-alter table Accounts
-add BranchID int;
-
-alter table Accounts
-add constraint FK_accounts_branches
-foreign key (BranchID)
-references Branches(BranchID);
-
-ALTER TABLE Branches
-ADD PRIMARY KEY (BranchID);
-
-ALTER TABLE Transactions
-ADD PRIMARY KEY (Transaction_ID);
-
-describe Transactions;
-
-alter table Transactions
-add AccountID int;
-
-alter table Transactions
-add constraint FK_Transactions_accounts
-foreign key(AccountID)
-references Accounts(AccountID);
-
-alter table Loans
-add customers_id int;
-
-describe Customers;
-
-alter table Loans
-add constraint FK_Loans_customers
-foreign key(customers_id)
-references Customers (customer_id);
-
--- lab 3
-describe Customers;
-
-Insert into Customers
-(customer_id, First_name,last_name, email, phone , DatdeofBirth)
-values
-(101, "Rahul" , "Sharmma", "rahul@gmail.com", "9999999999", "1998-04-15");
-
-select * from Customers;
-
-select * from Accounts;
-
-insert into Accounts
-(AccountID,customer_id,	AccouuntType, Balance)
-values
-(210, 101, "savings", 25000);
-
-insert into Customers
-(customer_id,First_name, last_name, email , phone , DatdeofBirth)
-values
-(102,"anjali", "Arora", "anjali@gmail.com", "8888888888", "2000-04-15"),
-(103,"Abhishek", "Bhosale", "abhi@gmail.com", "7777777777","2011-05-09"),
-(104,"harshal","baglane","harshal@gmail.com", "9898989898","2007-06-11"),
-(105,"sanket","barguje","sanket@gmail.com","8787878787","2008-07-18");
-
-insert into  Accounts
-(AccountID, customer_id , AccouuntType, Balance )
-values
-(211,102,"savings",10000),
-(212,103,"credit",25000),
-(213,104,"zero balance",30000),
-(214,105,"credit",50000);
-
-select * from Transactions;
-
-insert into Transactions
-(Transaction_ID,TransactionDate,Amount,TransactionType)
-values
-(101,"2000-05-11" , 2000, "UPI"),
-(102,"2005-03-22",5000,"check"),
-(103,"2004-05-03", 6000, "UPI"),
-(104,"2002-08-25",1000,"Net banking"),
-(105,"2026-09-21",14000,"UPI");
-
-select * from Branches;
-
-insert into Branches
-(BranchID,BranchName,BranchAddress,BranchPhone)
-values
-(1,"kotakpune","pune",9999999999),
-(2,"SBIchennai","chennai",9854789654),
-(3,"BOBbaramati","Baramati",9632145789),
-(4,"HDFCmumbai","Mumbai",9988547456),
-(5,"kotaknashik","Nashik",9988774563);
-
-select * from loans;
-
-insert into loans
-(LoanID,LoanAmount,InterestRate,StartDate,EndDate)
-values
-(1,25000,"12","2000-08-09","2000-11-21"),
-(2,35000,"14","2002-12-03","2003-09-22"),
-(3,45000,"9","2005-05-08","2010-06-22"),
-(4,80000,"12","2023-07-15","2024-09-12"),
-(5,150000,"15","2025-08-21","2026-12-22");
-
-SET SQL_SAFE_UPDATES=0;
 
 UPDATE Customers
-SET phone='9999999999'
-WHERE customer_id=101;
+SET Phone = '1234567890'
+WHERE CustomerID = 105;
+
+
+
+
+UPDATE Customers
+SET Email = 'rahulghandhi@gmail.com'
+WHERE CustomerID = 103;
+
+
+
+UPDATE Accounts
+SET Balance = 1500
+WHERE AccountID = 202;
+
+
+SELECT * FROM Customers;
+
+SELECT * FROM Accounts;
+
+SELECT * FROM Transactions;
+
+SELECT * FROM Branches;
+
+SELECT * FROM Loans;
+
+
+SELECT * FROM Customers
+WHERE CustomerID = 105;
+
+SELECT * FROM Customers
+WHERE CustomerID = 103;
+
+
+DELETE FROM Transactions
+WHERE TransactionID = 1;
+
+DELETE FROM Transactions
+WHERE TransactionID = 3;
+
+
+DELETE FROM Accounts
+WHERE AccountID = 203;
+
+DELETE FROM Accounts
+WHERE AccountID = 204;
+
+DELETE FROM Transactions
+WHERE AccountID = 204;
+
+SELECT * FROM Customers;
+
+SELECT FirstName, LastName, Email, Phone
+FROM Customers;
+
+SELECT AccountID, AccountType, Balance
+FROM Accounts;
+
+SELECT *
+FROM Accounts
+WHERE AccountType = 'Savings';
+
+SELECT *
+FROM Accounts
+WHERE Balance > 25000;
+
+SELECT *
+FROM Transactions
+WHERE Amount BETWEEN 5000 AND 20000;
+
+SELECT *
+FROM Customers
+WHERE CustomerID IN (101,102,103);
+
+SELECT *
+FROM Customers
+WHERE FirstName LIKE 'R%';
+
+SELECT * FROM Accounts
+WHERE AccountType = 'Current';
+
+SELECT * FROM Accounts
+WHERE Balance < 15000;
+
+SELECT * FROM Transactions
+WHERE Amount BETWEEN 1000 AND 10000;
+
+SELECT * FROM Customers
+WHERE CustomerID IN (104, 105);
+
+SELECT * FROM Customers
+WHERE LastName LIKE 'S%';
+
+SELECT *
+FROM Customers
+ORDER BY FirstName ASC;
+
+SELECT *
+FROM Accounts
+ORDER BY Balance DESC;
+
+SELECT DISTINCT AccountType
+FROM Accounts;
+
+SELECT *
+FROM Accounts
+ORDER BY Balance DESC
+LIMIT 3;
+
+SELECT *
+FROM Transactions
+LIMIT 5 OFFSET 2;
+
+SELECT * FROM Customers
+ORDER BY LastName ASC;
+
+SELECT * FROM Transactions
+ORDER BY Amount DESC
+LIMIT 5;
+
+SELECT DISTINCT TransactionType
+FROM Transactions;
+
+SELECT * FROM Transactions
+LIMIT 4 OFFSET 3;
+
+SELECT *
+FROM Customers
+WHERE Phone IS NULL;
+
+SELECT *
+FROM Customers
+WHERE Email IS NOT NULL;
+
+
+SELECT * FROM Customers
+WHERE Email IS NULL;
+
+SELECT * FROM Accounts
+WHERE Balance IS NOT NULL;
+
+SELECT AccountID,
+       Balance,
+       CASE
+           WHEN Balance >= 50000 THEN 'Premium Account'
+           WHEN Balance >= 25000 THEN 'Standard Account'
+           ELSE 'Basic Account'
+       END AS AccountCategory
+FROM Accounts;
+
+SELECT 
+    TransactionID,
+    AccountID,
+    TransactionDate,
+    Amount,
+    TransactionType,
+    CASE 
+        WHEN Amount >= 5000 THEN 'High Transaction'
+        WHEN Amount >= 2000 THEN 'Medium Transaction'
+        ELSE 'Low Transaction'
+    END AS TransactionCategory
+FROM Transactions;
+
+SELECT AccountID,
+       Balance,
+       RANK() OVER (ORDER BY Balance DESC) AS BalanceRank
+FROM Accounts;
+
+SELECT TransactionID,
+       Amount,
+       SUM(Amount) OVER (ORDER BY TransactionDate) AS RunningTotal
+FROM Transactions;
+
+SELECT TransactionID,
+       Amount,
+       AVG(Amount) OVER () AS AverageTransaction
+FROM Transactions;
+
+SELECT 
+    c.CustomerID,
+    c.FirstName,
+    c.LastName,
+    a.AccountID,
+    a.Balance,
+    DENSE_RANK() OVER (ORDER BY a.Balance DESC) AS BalanceRank
+FROM Customers c
+JOIN Accounts a ON c.CustomerID = a.CustomerID;
+
+
+
+SELECT 
+    CustomerID,
+    FirstName,
+    LastName,
+    AccountID,
+    Balance,
+    DENSE_RANK() OVER (ORDER BY Balance DESC) AS BalanceRank
+FROM Customers
+JOIN Accounts USING (CustomerID);
+
+
+SELECT 
+    AccountID,
+    CustomerID,
+    AccountType,
+    Balance,
+    SUM(Balance) OVER (ORDER BY AccountID ASC) AS RunningTotalBalance
+FROM Accounts;
+
+
+SELECT 
+    TransactionID,
+    AccountID,
+    TransactionDate,
+    Amount,
+    TransactionType,
+    MAX(Amount) OVER () AS MaxTransactionAmount
+FROM Transactions;
 
 select * from Customers
-where customer_id = 101;
+where FirstName like 'A%';
 
-update Customers
-SET email ='rahul.sharma@gmail.com'
-where customer_id=101;
 
 select * from Customers
-where customer_id =101;
+where Email like '%gmail%';
 
-update Accounts
-SET Balance = 30000
-where AccountID = 211;
+select * from Customers
+where LastName like 'Kar%';
 
-select * from Accounts
-where AccountID = 211;
+select * from Customers
+where FirstName like 'R%';
 
-Delete from Transactions
-where Transaction_ID = 104;
+select * from Customers
+where Email like '%yahoo%';
 
-select * from Transactions;
+select * from Customers
+where LastName like 'P%';
 
-delete from Accounts
-where AccountID = 212;
 
-select * from Accounts;
-
-delete from Transactions
-where Transaction_ID = 101;
-
-select * from Transactions;
-
--- lab4 
-
-use bankingdb;
-
-select * from customers;
-
-Select First_name , last_name , email , phone
-from customers;
-
-select * from Accounts;
-
-select AccountID , AccouuntType , Balance
-from Accounts;
+select * from Customers 
+where Phone like "99%"; 
 
 select * from Accounts
-where AccouuntType = "savings";
+where AccountType in ('current','savings');
+
+SELECT *
+FROM Transactions
+WHERE TransactionType IN ('Deposit', 'Withdrawal');
+
+SELECT *
+FROM Customers
+WHERE CustomerID IN (101,102,105);
 
 select * from Accounts
-where Balance > 25000;
+where AccountType in ('salary','savings');
 
-select * from Transactions;
+SELECT *
+FROM Transactions
+WHERE TransactionType IN ('Deposit', 'payment');
 
-select * from Transactions
-where Amount Between 5000 And 20000;
-
-select * from customers
-where customer_id in (101,102,103);
-
-select * from customers
-where First_name like "R%";
-
-select AccountID , AccouuntType, Balance , customer_id , BranchID
-from Accounts;
-
-select * from Transactions
-where Amount between 1000 and 10000;
-
-select * from customers
-where customer_id in (104,105);
-
-select * from customers
-where last_name like "%e";
-
-select * from customers
-order by First_name asc;
+SELECT *
+FROM Customers
+WHERE CustomerID IN (103,104);
 
 select * from Accounts
-order by Balance desc;
+where AccountID in (201,203);
 
-select distinct AccouuntType
-from Accounts;
+SELECT *
+FROM Customers
+ORDER BY LastName ASC;
 
-select * from Accounts
-order by Balance desc
-limit 3;
+SELECT *
+FROM Accounts
+ORDER BY Balance DESC;
 
-select * from Transactions
-limit 5 offset 2;
+SELECT *
+FROM Transactions
+ORDER BY TransactionDate DESC;
 
-select * from customers 
-order by last_name asc;
+SELECT *
+FROM Customers
+ORDER BY FirstName ASC;
 
-select * from Transactions
-order by Amount desc limit 5;
+SELECT *
+FROM Accounts
+ORDER BY AccountType DESC;
 
-select distinct TransactionType
-from Transactions;
+SELECT *
+FROM Transactions
+ORDER BY Amount DESC;
 
-select * from Transactions
-limit 4 offset 3;
+SELECT *
+FROM Customers
+ORDER BY DateOfBirth ASC;
 
-select * from customers
-where phone is null;
+SELECT *
+FROM Accounts
+ORDER BY Balance DESC
+LIMIT 5;
 
-select * from customers
-where email is not null;
+SELECT *
+FROM Customers
+LIMIT 3;
 
-select * from customers
-where email is null;
+SELECT *
+FROM Transactions
+LIMIT 5 OFFSET 3;
 
-select * from Accounts
-where Balance is not null;
+SELECT *
+FROM Transactions
+ORDER BY Amount DESC
+LIMIT 3;
 
-select AccountId
-	Balance,
-    case
-		when Balance >= 50000 then "Premium Account"
-        when Balance >= 250000 then "Standard Account"
-        else "Basic Account"
-	End as AccountCategory
-From Accounts;
+SELECT *
+FROM Customers
+LIMIT 4;
 
-select * from Transactions;
+SELECT *
+FROM Accounts
+limit 3 offset 2;
 
-select Transaction_ID 
-	Amount,
-    case
-		when Amount >=5000 then "High Transaction"
-        when Amount >=3000 then "Medium Transaction"
-        else "Low Transaction"
-	End as TransactionAmount
-from Transactions;
 
-select * from accounts;
+SELECT *
+FROM Transactions
+ORDER BY TransactionDate DESC
+LIMIT 5;
 
-select AccountID,
-		balance,
-        Rank() over(order by balance desc)
-from Accounts;
+SELECT *
+FROM Accounts
+WHERE AccountType = 'Savings'
+ORDER BY Balance DESC;
 
-select Transaction_ID
-	Amount,
-    sum(Amount) over(order by TransactionDate) as RunningTotal
-from Transactions;
+SELECT *
+FROM Customers
+WHERE FirstName LIKE 'S%'
+LIMIT 5;
 
-select Transaction_ID
-	Amount,
-    avg(Amount) over () as AverageTransaction
-From Transactions;
+SELECT *
+FROM Transactions
+WHERE TransactionType IN ('Deposit','Withdrawal')
+ORDER BY TransactionDate DESC;
 
-select * from customers;
 
-select 
-	Balance,
-    rank() over (order by balance) as customerRank
-from accounts;
 
-select * from Transactions;
 
-select AccountID
-	Balance,
-    sum(Balance) over() as runningtotal
-from accounts;
 
-select Transaction_ID,
-	max(Amount) over() as Maximumtransaction
-from Transactions;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
