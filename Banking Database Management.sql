@@ -573,6 +573,37 @@ FROM Accounts
 GROUP BY AccountType
 HAVING SUM(Balance) > 25000;
 
+select LoanId,CustomerId, LoanAmount , Rank() over (order by LoanAmount desc) as LoanRanks
+from Loans;
+
+select LoanId,CustomerId, LoanAmount , dense_Rank() over (order by LoanAmount desc) as DenseRanks
+from Loans;
+
+select LoanId,CustomerId, LoanAmount , row_number() over (order by LoanAmount desc) as Rownumber
+from Loans;
+
+select LoanId,CustomerId, LoanAmount , row_number() over (partition by CustomerID order by LoanAmount desc) as Rownumber
+from Loans;
+
+select LoanId,CustomerId, LoanAmount , sum(LoanAmount) over (order by LoanAmount desc) as RunningTotal
+from Loans;
+
+select LoanId,CustomerId, LoanAmount , Lag(LoanAmount) over (order by LoanAmount desc) as PreiousLoanAmount
+from Loans;
+
+SELECT
+    LoanID, CustomerID, LoanAmount,
+    LEAD(LoanAmount) OVER(
+        ORDER BY LoanAmount DESC
+    ) AS NextLoanAmount
+FROM Loans;
+
+
+
+
+
+
+
 
 
 
