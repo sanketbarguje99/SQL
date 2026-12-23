@@ -598,6 +598,34 @@ SELECT
     ) AS NextLoanAmount
 FROM Loans;
 
+Select a.AccountID,a.AccountType, a.Balance,
+t.TransactionID,t.TransactionDate,t.TransactionType, t.Amount
+from Accounts a
+inner join Transactions t
+on a.AccountId = t.AccountId;
+
+
+Select a.AccountID,a.AccountType, a.Balance,
+t.TransactionID,t.TransactionDate,t.TransactionType, t.Amount
+from Accounts a
+left join Transactions t
+on a.AccountId = t.AccountId;
+
+
+Select a.AccountID,a.AccountType, a.Balance,
+t.TransactionID,t.TransactionDate,t.TransactionType, t.Amount
+from Accounts a
+inner join Transactions t
+on a.AccountId = t.AccountId
+where t.TransactionType = 'Deposite';
+
+Select a.AccountID,a.AccountType, a.Balance,
+t.TransactionID,t.TransactionDate,t.TransactionType, t.Amount
+from Accounts a
+inner join Transactions t
+on a.AccountId = t.AccountId
+where a.Balance > 30000
+order by a.Balance Desc;
 
 
 
